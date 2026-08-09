@@ -1,0 +1,7 @@
+# The three forks are checked out here as plain sibling clones, not submodules: the build always wants
+# the tip of a branch, never a pinned SHA, so a submodule would only add a commit to bump on every change.
+filen-sync/
+filen-web/
+filen-desktop/
+
+tmp/
