@@ -177,5 +177,19 @@ done
 
 [ -n "$settled" ] || die "the AppImage was still being written after 2 minutes: $APPIMAGE"
 
+# A settled file can still carry a short app.asar: electron-builder sealed one while the asar's tail was not on
+# disk yet, so the archive lacked its last entry (package.json) and the app exited 1 at launch without a word.
+# Compare the packed asar with the linux-unpacked one it was made from. Extraction needs no FUSE, but the
+# AppImage has to run on this host, so a cross-build skips it.
+step "filen-desktop - verifying the packed app.asar"
+if [ "${ARCH:-$(uname -m)}" = "$(uname -m)" ]; then
+	(cd "$PACK_DIR" && "$APPIMAGE" --appimage-extract resources/app.asar >/dev/null)
+	cmp -s "$PACK_DIR/squashfs-root/resources/app.asar" "$DESKTOP/prod/linux-unpacked/resources/app.asar" ||
+		die "the AppImage's app.asar differs from prod/linux-unpacked (packed before it was fully written) - rerun the build"
+	echo "    identical to prod/linux-unpacked"
+else
+	echo "    cross-build, skipped (the AppImage cannot run on this host)"
+fi
+
 step "Done"
 ls -lh "$APPIMAGE"
